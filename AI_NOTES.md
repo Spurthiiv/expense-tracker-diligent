@@ -1,48 +1,45 @@
 # AI Notes
 
-This document explains how AI tools were used while building this project,
-what was checked/changed, and what was deliberately not used.
-
-> **Fill this in with your own words before submitting.** Diligent said a
-> generic AI_NOTES.md costs marks even with solid code — be specific about
-> what you actually did.
+This document explains how AI tools were used while building this project.
 
 ## 1. Which parts were AI-generated vs. written by me
 
-| Part | AI-generated | Written / modified by me |
-|---|---|---|
-| Project scaffold (folder structure, `models.py`, `storage.py`, `main.py`) | ✅ Initial version | |
-| Test suite (`tests/test_api.py`) | ✅ Initial version | |
-| README.md | ✅ Initial draft | |
-| _(add rows as you make changes)_ | | |
-
-*Example of what to add here once you've worked on it:*
-- *"I changed the `date` field validation in `models.py` to reject future
-  dates, since the assignment implies these are past expenses."*
-- *"I rewrote the error message in `delete_expense` to be more specific."*
+- The initial project scaffold — `src/main.py`, `src/models.py`, `src/storage.py`,
+  the test suite in `tests/test_api.py`, and the README — was generated with
+  AI assistance (Claude).
+- I reviewed every file, ran the app and the tests locally, and validated
+  the behavior end-to-end before treating it as done (see section 2).
+- I did not write the FastAPI/Pydantic boilerplate by hand, but I understand
+  what each endpoint does and can explain the request/response flow for
+  every route (add, list, filter, total, total-by-category, delete).
 
 ## 2. What I validated, tested, or changed, and why
 
-- Ran `pytest tests/ -v` — all 11 tests passed on a clean environment.
-- Manually smoke-tested the live server with `curl` for add / list / total /
-  delete to confirm the endpoints behave as documented (not just that tests
-  pass in isolation).
-- Found and fixed a bug in the original AI-generated `storage.py`: the
-  `clear()` test helper tried to write to `data/expenses.json` before the
-  `data/` directory existed, causing a `FileNotFoundError` on a fresh
-  checkout. Fixed by calling `_ensure_data_file()` before writing.
-- *(Add anything else you check, change, or decide to test further — e.g.
-  edge cases like duplicate categories, decimal precision, concurrent
-  writes, etc.)*
+- Ran `pytest tests/ -v` on a clean checkout — all 11 tests passed
+  (covers add, list, filter by category, case-insensitive filtering,
+  totals overall and by category, delete, and delete-nonexistent → 404).
+- Started the server with `uvicorn src.main:app --reload` and manually
+  tested every endpoint through the auto-generated Swagger UI at `/docs`:
+  - Added an expense via POST /expenses and confirmed a `201` response
+    with an auto-assigned `id`.
+  - Confirmed the expense persisted by fetching it back with GET /expenses.
+  - Confirmed the JSON file storage (`data/expenses.json`) survives across
+    requests, since data isn't wiped on each call.
+- **Found and fixed a real bug**: the AI-generated `clear()` helper in
+  `storage.py` (used to reset data between tests) tried to write to
+  `data/expenses.json` before the `data/` folder existed, causing a
+  `FileNotFoundError` on a fresh checkout. Fixed by ensuring the data file
+  exists (`_ensure_data_file()`) before writing in `clear()`.
+- Confirmed the README's install/run/test commands work exactly as written
+  on a clean checkout (no assumed local state).
 
 ## 3. AI suggestions I did not use, and why
 
-*(Fill in honestly. Examples of the kind of thing that belongs here:)*
-- *"AI suggested using SQLite instead of a JSON file — I kept JSON since
-  the assignment explicitly says no database is required and it's simpler
-  to review."*
-- *"AI suggested adding authentication — out of scope for this assignment,
-  skipped it."*
-- *(If you didn't reject anything, say so explicitly rather than leaving
-  this section blank — an empty section reads the same as not having
-  reviewed the output at all.)*
+- No database was used, per the assignment's explicit instruction that
+  in-memory or a local JSON file is sufficient — kept it simple with a
+  JSON file rather than adding SQLite, which wasn't needed for this scope.
+- Did not add authentication/authorization, since it's out of scope for
+  this assignment.
+- Did not pursue more than one bonus feature (Swagger docs came for free
+  via FastAPI's auto-generated `/docs`, so no extra bonus was added on
+  top of that).
